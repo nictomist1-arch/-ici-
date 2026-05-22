@@ -43,6 +43,7 @@
 #include <windows.h>
 using namespace std;
 #include <vector>
+#include <cmath>
 
 enum  class ItemType
 {
@@ -65,6 +66,13 @@ struct ItemStack
     int count;
 };
 
+struct Enemy
+{
+    string name;
+    int hp;
+    int armor;
+};
+
 string ItemTypeToText(ItemType type)
 {
     switch(type)
@@ -81,6 +89,29 @@ void PrintStack(const ItemStack& stack)
     cout << "x" << stack.count;
     cout << "[" << ItemTypeToText(stack.item.type) << "]"
     << endl;
+}
+
+int CalculateDamage(int baseDamage, float critMultiplier, int armor)
+{
+    float damage = baseDamage * critMultiplier;
+    float afterArmor = damage - armor;
+
+    if (afterArmor < 0)
+    {
+        afterArmor = 0;
+    }
+
+    return static_cast<int>(round(afterArmor));
+}
+
+void ApplyDamage(Enemy& enemy, int damage)
+{
+    enemy.hp = enemy.hp - damage;
+
+    if (enemy.hp < 0)
+    {
+        enemy.hp = 0;
+    }
 }
 
 int main()
@@ -101,6 +132,16 @@ int main()
     {
         PrintStack(stack);
     }
+
+    Enemy goblin{"Goblin", 100, 30};
+    int baseDamage = 50;
+    float critMultiplier = 2.0f;
+
+    int damage = CalculateDamage(baseDamage, critMultiplier, goblin.armor);
+    cout << "Damage: " << damage << endl;
+
+    ApplyDamage(goblin, damage);
+    cout << goblin.name << " hp: " << goblin.hp << endl;
     
     return 0;
 }
